@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journal & Game of the Day — Sides</title>
+<meta name="description" content="Sides journal: automatic game of the day from our own catalog, plus recent daily picks. Free short browser games.">
+<link rel="canonical" href="https://sidesgames.vercel.app/journal">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hub.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8702199909804102" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">Sides</a>
+  <nav aria-label="Site">
+    <a href="index.html">Games</a>
+    <a href="journal.html">Journal</a>
+    <a href="how-to-play.html">How to play</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Journal</h1>
+  <p class="lede">One game from our hall, chosen automatically each UTC day. No news wire — only Sides titles.</p>
+
+  <article class="gotd" id="gotd" aria-live="polite">
+    <p class="kicker">Game of the day</p>
+    <h2 id="gotd-name">Loading…</h2>
+    <p id="gotd-date"></p>
+    <p id="gotd-journal"></p>
+    <p id="gotd-meta"></p>
+    <div class="actions" id="gotd-actions"></div>
+  </article>
+
+  <h2>How this works</h2>
+  <p>Every day (UTC) the journal picks a game from <code>games.json</code> with a date-based shuffle. The pick changes at midnight UTC without anyone editing the site. Recent days below are computed the same way — still our catalog only.</p>
+
+  <h2>Recent picks</h2>
+  <div class="archive" id="archive"></div>
+
+  <h2>Browse by shelf</h2>
+  <p>
+    <a class="in" href="retro.html">Retro</a> ·
+    <a class="in" href="puzzle.html">Puzzle</a> ·
+    <a class="in" href="reflex.html">Reflex</a> ·
+    <a class="in" href="wander.html">Wander</a>
+  </p>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p class="site-footer-brand">Sides</p>
+    <nav aria-label="Footer">
+      <a href="index.html">Games</a>
+      <a href="journal.html">Journal</a>
+      <a href="how-to-play.html">How to play</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <p class="site-footer-copy">© 2026 Sides. Free browser games. <a href="mailto:ads0n1n2@gmail.com">ads0n1n2@gmail.com</a></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  function hash(str){
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function utcKey(d){
+    return d.toISOString().slice(0, 10);
+  }
+
+  function pickIndex(games, key){
+    return hash('sides-gotd-' + key) % games.length;
+  }
+
+  function daysAgo(n){
+    const d = new Date();
+    d.setUTCHours(12, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() - n);
+    return d;
+  }
+
+  function formatNice(key){
+    const [y, m, day] = key.split('-').map(Number);
+    const d = new Date(Date.UTC(y, m - 1, day));
+    return d.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) + ' UTC';
+  }
+
+  fetch('games.json')
+    .then(r => r.json())
+    .then(data => {
+      const games = data.games;
+      const cats = data.categories;
+      const today = daysAgo(0);
+      const key = utcKey(today);
+      const game = games[pickIndex(games, key)];
+      const cat = cats[game.category];
+
+      document.getElementById('gotd-name').textContent = game.name;
+      document.getElementById('gotd-date').textContent = formatNice(key);
+      document.getElementById('gotd-journal').textContent = game.journal;
+      document.getElementById('gotd-meta').innerHTML =
+        `<strong>${cat.name}</strong> · ${game.tagline} · about ${game.session}`;
+      document.getElementById('gotd-actions').innerHTML =
+        `<a class="btn" href="${game.play}">Play ${game.name}</a>` +
+        `<a class="btn ghost" href="${game.guide}">Read the guide</a>` +
+        `<a class="btn ghost" href="${game.category}.html">${cat.name} shelf</a>`;
+
+      const arch = document.getElementById('archive');
+      for (let i = 1; i <= 7; i++){
+        const d = daysAgo(i);
+        const k = utcKey(d);
+        const g = games[pickIndex(games, k)];
+        const el = document.createElement('div');
+        el.className = 'day';
+        el.innerHTML =
+          `<strong>${g.name}</strong> — ${formatNice(k)}` +
+          `<br><span style="opacity:.85">${g.journal}</span>` +
+          `<br><a class="in" href="${g.play}">Play</a> · <a class="in" href="${g.guide}">Guide</a>`;
+        arch.appendChild(el);
+      }
+    })
+    .catch(() => {
+      document.getElementById('gotd-name').textContent = 'Catalog unavailable';
+      document.getElementById('gotd-journal').textContent =
+        'Could not load games.json. Open the hall and pick a game manually.';
+    });
+})();
+</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

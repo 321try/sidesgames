@@ -1,0 +1,248 @@
+{
+  "site": "Sides",
+  "updated": "2026-08-27",
+  "categories": {
+    "retro": {
+      "name": "Retro",
+      "slug": "retro",
+      "blurb": "Arcade thumbs. Die, restart, one more coin.",
+      "intro": "Retro games on Sides are short arcade rounds. You learn the controls in seconds, fail forward, and chase a better score without a long campaign."
+    },
+    "puzzle": {
+      "name": "Puzzle",
+      "slug": "puzzle",
+      "blurb": "Think once, tap twice, board’s done.",
+      "intro": "Puzzle games on Sides are single boards you can finish in one sitting. No timers required unless you want a personal best."
+    },
+    "reflex": {
+      "name": "Reflex",
+      "slug": "reflex",
+      "blurb": "Don’t plan it. Hit it.",
+      "intro": "Reflex games reward timing and quick lane changes. Rounds are short on purpose so you can play one more before you leave."
+    },
+    "wander": {
+      "name": "Wander",
+      "slug": "wander",
+      "blurb": "A short walk in the dark.",
+      "intro": "Wander games are small mazes. Some hide the map behind a torch; others light everything and race the clock."
+    }
+  },
+  "games": [
+    {
+      "id": "coil",
+      "name": "Coil",
+      "category": "retro",
+      "play": "coil.html",
+      "guide": "guides/coil.html",
+      "tagline": "Snake · eat, turn, don’t bite",
+      "session": "1–3 minutes",
+      "controls": "Arrow keys or WASD. Swipe on touch screens.",
+      "goal": "Eat the spark to grow. Avoid walls and your own body. Beat your best length.",
+      "intro": "Coil is a classic grow-and-turn arcade round. The spark keeps moving the pace up as you get longer, so early calm turns into tight corner work.",
+      "tips": [
+        "Cut across open space early; save wall hugs for later when the body is long.",
+        "Never reverse into yourself — queue the next turn one cell early.",
+        "On mobile, short swipes are cleaner than dragging."
+      ],
+      "journal": "Coil asks for calm hands and greedy eyes. One spark at a time until the grid runs out of forgiveness."
+    },
+    {
+      "id": "brick-row",
+      "name": "Brick Row",
+      "category": "retro",
+      "play": "brick-row.html",
+      "guide": "guides/brick-row.html",
+      "tagline": "Breakout · one paddle, three lives",
+      "session": "2–4 minutes",
+      "controls": "Mouse, finger, or ← → to move. Click or Space to serve.",
+      "goal": "Clear every brick with three lives. Don’t drop the ball.",
+      "intro": "Brick Row is a single-wall breakout. Angle matters: catch near the paddle edge to send the ball into stubborn side bricks.",
+      "tips": [
+        "Serve, then stay under the ball — don’t chase after it.",
+        "Edge hits open steep angles for the top corners.",
+        "When only a few bricks remain, slow your paddle slides."
+      ],
+      "journal": "Brick Row is wood, paint, and a stubborn ball. Three lives. One wall. No excuses."
+    },
+    {
+      "id": "gallery-shot",
+      "name": "Gallery Shot",
+      "category": "retro",
+      "play": "gallery-shot.html",
+      "guide": "guides/gallery-shot.html",
+      "tagline": "Carnival · thirty seconds of ducks",
+      "session": "30 seconds",
+      "controls": "Click or tap a duck to score.",
+      "goal": "Land as many hits as you can before the thirty-second booth closes.",
+      "intro": "Gallery Shot is a carnival lane in miniature. Ducks cross in three rows at different speeds. Empty wood doesn’t score — patience beats spray-clicking.",
+      "tips": [
+        "Track one row for a few seconds instead of jumping wildly.",
+        "Leading a fast duck helps more than tapping where it was.",
+        "Use the last five seconds for the nearest row."
+      ],
+      "journal": "Thirty seconds, a wooden booth, and ducks that will not wait. Gallery Shot is pure carnival focus."
+    },
+    {
+      "id": "iron-circuit",
+      "name": "Iron Circuit",
+      "category": "puzzle",
+      "play": "iron-circuit.html",
+      "guide": "guides/iron-circuit.html",
+      "tagline": "Tiles · rotate to connect",
+      "session": "1–3 minutes",
+      "controls": "Click a tile to rotate it clockwise.",
+      "goal": "Connect power from the left terminal to the right with as few turns as possible.",
+      "intro": "Iron Circuit is a pipe-rotation puzzle. Live metal lights up when current can flow. Decoy tiles exist to distract you — follow the glow.",
+      "tips": [
+        "Start at the lit terminal and grow the path outward.",
+        "A tile that looks wrong may still be useful after one more turn.",
+        "Count turns; the best score is the thriftiest path."
+      ],
+      "journal": "Iron Circuit is quiet problem-solving: turn, watch the glow, close the bolt."
+    },
+    {
+      "id": "twin-press",
+      "name": "Twin Press",
+      "category": "puzzle",
+      "play": "twin-press.html",
+      "guide": "guides/twin-press.html",
+      "tagline": "Memory · eight pairs",
+      "session": "1–2 minutes",
+      "controls": "Tap a tile, then tap its twin.",
+      "goal": "Match all eight pairs in as few moves as you can.",
+      "intro": "Twin Press is a compact memory board. Colours and symbols pair up. Mismatches flip back — use that peek.",
+      "tips": [
+        "Open distant corners first to map the board.",
+        "Say pairs out loud; it sticks faster.",
+        "Don’t rush the second flip if you’re unsure."
+      ],
+      "journal": "Twin Press is a small act of attention: eight pairs, one clean board, done."
+    },
+    {
+      "id": "flood-field",
+      "name": "Flood Field",
+      "category": "puzzle",
+      "play": "flood-field.html",
+      "guide": "guides/flood-field.html",
+      "tagline": "Fill · one colour, whole board",
+      "session": "1–2 minutes",
+      "controls": "Tap a colour in the palette to flood from the top-left.",
+      "goal": "Paint the entire field one colour within sixteen strokes.",
+      "intro": "Flood Field expands from the corner. Each colour choice swallows connected cells of the old colour. Planning beats random tapping.",
+      "tips": [
+        "Look which colour borders the biggest edge of your flood.",
+        "Save rare colours for when they unlock large regions.",
+        "If you’re low on strokes, pick the colour that adds the most cells."
+      ],
+      "journal": "Flood Field is a tide you choose. Sixteen strokes to take the whole map."
+    },
+    {
+      "id": "bolt-lock",
+      "name": "Bolt Lock",
+      "category": "puzzle",
+      "play": "bolt-lock.html",
+      "guide": "guides/bolt-lock.html",
+      "tagline": "Code · four colours, eight tries",
+      "session": "2–4 minutes",
+      "controls": "Pick colours for four seats, then try the bolt.",
+      "goal": "Crack the four-colour code in eight tries or fewer.",
+      "intro": "Bolt Lock is a logic code game. Gold means right colour, right seat. Pale means right colour, wrong seat. Deduce — don’t spam.",
+      "tips": [
+        "Keep notes on which colours are eliminated from each seat.",
+        "Change one seat at a time once you have partial golds.",
+        "Pale marks still prove a colour belongs somewhere."
+      ],
+      "journal": "Bolt Lock rewards patience. Four seats. Eight tries. Gold when the truth sits still."
+    },
+    {
+      "id": "tide-cut",
+      "name": "Tide Cut",
+      "category": "reflex",
+      "play": "tide-cut.html",
+      "guide": "guides/tide-cut.html",
+      "tagline": "River · three lanes",
+      "session": "30–90 seconds",
+      "controls": "← → or A D. Tap left or right of the boat on mobile.",
+      "goal": "Stay in a clear lane as long as possible while rocks speed up.",
+      "intro": "Tide Cut is a three-lane river runner. The current quickens; open water shrinks. One hit ends the run.",
+      "tips": [
+        "Pre-move into gaps instead of reacting at the last pixel.",
+        "Watch two rocks ahead, not only the nearest.",
+        "When speed ramps, smaller lane taps beat big swings."
+      ],
+      "journal": "Tide Cut does not negotiate. Three lanes, rising speed, one clean line through the rocks."
+    },
+    {
+      "id": "high-beam",
+      "name": "High Beam",
+      "category": "reflex",
+      "play": "high-beam.html",
+      "guide": "guides/high-beam.html",
+      "tagline": "Timing · stack the tower",
+      "session": "1–3 minutes",
+      "controls": "Click, tap, or Space to drop the beam.",
+      "goal": "Stack beams by releasing when they line up. Overhang is cut away.",
+      "intro": "High Beam is a timing stacker. Each miss thins the next floor. Perfect releases climb; greedy ones crumble.",
+      "tips": [
+        "Watch the inner edge, not the whole bar.",
+        "As speed rises, drop slightly earlier than feels natural.",
+        "Reset mental rhythm after every near-miss."
+      ],
+      "journal": "High Beam is a tower built on nerve. Drop clean, or the sky takes the rest."
+    },
+    {
+      "id": "wharf-knock",
+      "name": "Wharf Knock",
+      "category": "reflex",
+      "play": "wharf-knock.html",
+      "guide": "guides/wharf-knock.html",
+      "tagline": "Tap · twenty-five seconds",
+      "session": "25 seconds",
+      "controls": "Tap a crab while it is up.",
+      "goal": "Score as many hits as possible before time runs out.",
+      "intro": "Wharf Knock is a twenty-five-second tap round. Crabs pop from nine holes. Empty planks don’t score — wait for the rise.",
+      "tips": [
+        "Hover near the center hole to reach more pops.",
+        "Don’t mash; one clean tap per rise.",
+        "Late pops still count — stay until the clock hits zero."
+      ],
+      "journal": "Wharf Knock is tide and temper. Twenty-five seconds to knock what rises."
+    },
+    {
+      "id": "torchlit-labyrinth",
+      "name": "Torchlit Labyrinth",
+      "category": "wander",
+      "play": "torchlit-labyrinth.html",
+      "guide": "guides/torchlit-labyrinth.html",
+      "tagline": "Maze · fog of war",
+      "session": "2–5 minutes",
+      "controls": "Arrows, WASD, swipe, or on-screen pad. Pick Easy, Normal, or Hard.",
+      "goal": "Reach the golden exit from the far corner while discovering the maze by torchlight.",
+      "intro": "Torchlit Labyrinth hides walls until your torch reveals them. Memory matters. Hard mode shrinks the light and grows the maze.",
+      "tips": [
+        "Hug a wall systematically if you’re lost.",
+        "Remember dead ends; the fog remembers with you.",
+        "Easy is for learning routes; Hard is for a real hunt."
+      ],
+      "journal": "Torchlit Labyrinth is a pocket of night. Carry the flame. Find the gold before the dark feels familiar."
+    },
+    {
+      "id": "clear-run",
+      "name": "Clear Run",
+      "category": "wander",
+      "play": "clear-run.html",
+      "guide": "guides/clear-run.html",
+      "tagline": "Maze · lights on, race the clock",
+      "session": "30–90 seconds",
+      "controls": "Arrows, WASD, swipe, or on-screen pad.",
+      "goal": "Sprint from start to exit on a fully lit maze. Beat your best time.",
+      "intro": "Clear Run shows every wall. The challenge is path choice and clean turns, not exploration. New maze each round.",
+      "tips": [
+        "Scan for long corridors before you move.",
+        "Avoid early dead-end commits; peek with one step.",
+        "On repeat plays, trust a simple rule: prefer paths that keep options open."
+      ],
+      "journal": "Clear Run turns the lights on and asks for speed. Corner to corner — no fog, no mercy."
+    }
+  ]
+}

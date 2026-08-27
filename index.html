@@ -315,18 +315,24 @@
 <section class="hall" id="games">
   <div class="hall-head">
     <h2>The hall</h2>
-    <p>A round should fit in a tea break. Pick a shelf, play, leave. New here? Read <a href="how-to-play.html" style="color:inherit;font-weight:600">how to play</a> each game.</p>
+    <p>A round should fit in a tea break. Pick a shelf, play, leave. New here? Read <a href="how-to-play.html" style="color:inherit;font-weight:600">how to play</a> or today’s <a href="journal.html" style="color:inherit;font-weight:600">journal</a>.</p>
     <nav class="jumps" aria-label="Categories">
-      <a href="#retro">Retro</a>
-      <a href="#puzzle">Puzzle</a>
-      <a href="#reflex">Reflex</a>
-      <a href="#wander">Wander</a>
+      <a href="retro.html">Retro</a>
+      <a href="puzzle.html">Puzzle</a>
+      <a href="reflex.html">Reflex</a>
+      <a href="wander.html">Wander</a>
+      <a href="journal.html">Journal</a>
       <a href="how-to-play.html">Guides</a>
     </nav>
   </div>
 
+  <div class="about-strip" id="gotd-home" style="margin-top:0;margin-bottom:36px;padding-top:0;border-top:0;">
+    <h2>Game of the day</h2>
+    <p id="gotd-home-line">Loading today’s pick…</p>
+  </div>
+
   <div class="cat" id="retro">
-    <h3>Retro</h3>
+    <h3><a href="retro.html" style="color:inherit;text-decoration:none">Retro</a></h3>
     <p class="blurb">Arcade thumbs. Die, restart, one more coin.</p>
     <nav class="list" aria-label="Retro games">
       <a class="game" href="coil.html">
@@ -348,7 +354,7 @@
   </div>
 
   <div class="cat" id="puzzle">
-    <h3>Puzzle</h3>
+    <h3><a href="puzzle.html" style="color:inherit;text-decoration:none">Puzzle</a></h3>
     <p class="blurb">Think once, tap twice, board’s done.</p>
     <nav class="list" aria-label="Puzzle games">
       <a class="game" href="iron-circuit.html">
@@ -375,7 +381,7 @@
   </div>
 
   <div class="cat" id="reflex">
-    <h3>Reflex</h3>
+    <h3><a href="reflex.html" style="color:inherit;text-decoration:none">Reflex</a></h3>
     <p class="blurb">Don’t plan it. Hit it.</p>
     <nav class="list" aria-label="Reflex games">
       <a class="game" href="tide-cut.html">
@@ -397,7 +403,7 @@
   </div>
 
   <div class="cat" id="wander">
-    <h3>Wander</h3>
+    <h3><a href="wander.html" style="color:inherit;text-decoration:none">Wander</a></h3>
     <p class="blurb">A short walk in the dark.</p>
     <nav class="list" aria-label="Wander games">
       <a class="game" href="torchlit-labyrinth.html">
@@ -416,7 +422,7 @@
   <div class="about-strip">
     <h2>Free games in the browser</h2>
     <p>Sides is an independent hall of original HTML5 games. There is no account and nothing to install — open a title, play a short round, and come back whenever you have a spare minute.</p>
-    <p>We group games into Retro, Puzzle, Reflex, and Wander so you can match the session to your mood. Controls are listed on each game page and in our full <a href="how-to-play.html">how to play</a> guide. Best scores stay on your device in local storage.</p>
+    <p>Browse shelves: <a href="retro.html">Retro</a>, <a href="puzzle.html">Puzzle</a>, <a href="reflex.html">Reflex</a>, and <a href="wander.html">Wander</a>. Each game has a written <a href="how-to-play.html">guide</a>. The <a href="journal.html">journal</a> picks a game of the day automatically from our catalog.</p>
     <p>Questions or feedback? Email <a href="mailto:ads0n1n2@gmail.com">ads0n1n2@gmail.com</a> or visit <a href="contact.html">Contact</a>. Learn who we are on <a href="about.html">About</a>, and read how we handle data in our <a href="privacy.html">Privacy Policy</a>.</p>
   </div>
 </section>
@@ -426,6 +432,11 @@
     <p class="site-footer-brand">Sides</p>
     <nav aria-label="Footer">
       <a href="index.html">Games</a>
+      <a href="journal.html">Journal</a>
+      <a href="retro.html">Retro</a>
+      <a href="puzzle.html">Puzzle</a>
+      <a href="reflex.html">Reflex</a>
+      <a href="wander.html">Wander</a>
       <a href="how-to-play.html">How to play</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
@@ -435,6 +446,24 @@
   </div>
 </footer>
 
+<script>
+(() => {
+  function hash(str){
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  const line = document.getElementById('gotd-home-line');
+  fetch('games.json').then(r => r.json()).then(data => {
+    const key = new Date().toISOString().slice(0, 10);
+    const g = data.games[hash('sides-gotd-' + key) % data.games.length];
+    line.innerHTML = `<strong>${g.name}</strong> — ${g.journal} <a href="${g.play}">Play</a> · <a href="${g.guide}">Guide</a> · <a href="journal.html">Full journal</a>`;
+  }).catch(() => { line.textContent = 'See the journal for today’s pick.'; });
+})();
+</script>
 <script>
 (() => {
   const canvas = document.getElementById('heroMaze');

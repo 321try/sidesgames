@@ -1,10 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sidesgames.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://sidesgames.vercel.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://sidesgames.vercel.app/journal</loc><changefreq>daily</changefreq><priority>0.95</priority></url>
+  <url><loc>https://sidesgames.vercel.app/how-to-play</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://sidesgames.vercel.app/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://sidesgames.vercel.app/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://sidesgames.vercel.app/privacy</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://sidesgames.vercel.app/how-to-play</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sidesgames.vercel.app/retro</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sidesgames.vercel.app/puzzle</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sidesgames.vercel.app/reflex</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sidesgames.vercel.app/wander</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/coil</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/brick-row</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/gallery-shot</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/iron-circuit</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/twin-press</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/flood-field</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/bolt-lock</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/tide-cut</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/high-beam</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/wharf-knock</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/torchlit-labyrinth</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://sidesgames.vercel.app/guides/clear-run</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://sidesgames.vercel.app/coil</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://sidesgames.vercel.app/brick-row</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://sidesgames.vercel.app/gallery-shot</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
