@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sides — games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #14241c;
+    --felt: #1d4a38;
+    --felt-deep: #123328;
+    --maple: #c9a56a;
+    --maple-dark: #8a6a38;
+    --ticket: #efe06a;
+    --stripe: #c4452d;
+    --paper: #efe6d4;
+    --mist: #9bb5a6;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  html, body{ margin: 0; padding: 0; }
+  body{
+    font-family: "Red Hat Text", Georgia, serif;
+    color: var(--paper);
+    background: var(--felt-deep);
+  }
+
+  /* ----- HERO: one composition, full-bleed maze ----- */
+  .hero{
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  #heroMaze{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    display: block;
+  }
+
+  .hero-copy{
+    position: relative;
+    z-index: 1;
+    padding: clamp(24px, 5vw, 64px);
+    padding-bottom: clamp(28px, 6vh, 72px);
+    max-width: 1100px;
+    animation: rise 0.9s ease both;
+  }
+
+  @keyframes rise{
+    from{ opacity: 0; transform: translateY(18px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .brand{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-weight: 800;
+    font-size: clamp(5.4rem, 22vw, 14rem);
+    line-height: 0.78;
+    letter-spacing: -0.03em;
+    margin: 0;
+    color: var(--ticket);
+    text-transform: uppercase;
+  }
+
+  .lede{
+    margin: 14px 0 22px;
+    max-width: 22ch;
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    line-height: 1.35;
+    color: var(--paper);
+    font-style: italic;
+  }
+
+  .cta{
+    display: inline-block;
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--ticket);
+    padding: 12px 22px;
+    border: 0;
+    box-shadow: 6px 6px 0 var(--stripe);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .cta:hover{
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 var(--stripe);
+  }
+
+  /* ----- HALL: pick a game ----- */
+  .hall{
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #b89458 0px,
+        #c9a56a 14px,
+        #d4b483 15px,
+        #c9a56a 28px
+      );
+    color: var(--ink);
+    padding: clamp(48px, 8vw, 96px) clamp(24px, 5vw, 64px) 80px;
+  }
+
+  .hall-head{
+    max-width: 1100px;
+    margin: 0 auto 36px;
+  }
+
+  .hall h2{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: clamp(2.6rem, 7vw, 4.4rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0;
+    line-height: 0.9;
+  }
+
+  .hall-head p{
+    margin: 10px 0 0;
+    font-size: 1.05rem;
+    max-width: 36ch;
+  }
+
+  .jumps{
+    margin: 18px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+  .jumps a{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    font-size: 1.05rem;
+  }
+
+  .cat{
+    max-width: 1100px;
+    margin: 0 auto 48px;
+    scroll-margin-top: 24px;
+  }
+  .cat:last-child{ margin-bottom: 0; }
+  .cat h3{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    color: var(--stripe);
+  }
+  .cat .blurb{
+    margin: 0 0 14px;
+    font-style: italic;
+    opacity: 0.78;
+  }
+
+  .list{
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    border-top: 3px solid var(--ink);
+  }
+  .cat .list{ margin: 0; }
+
+  .game{
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px 28px;
+    align-items: baseline;
+    padding: 22px 0;
+    border-bottom: 3px solid var(--ink);
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+  }
+
+  .game .name{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: 1;
+  }
+
+  .game .kind{
+    font-size: 0.95rem;
+    font-style: italic;
+    opacity: 0.75;
+    align-self: end;
+  }
+
+  .game .go{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    color: var(--stripe);
+    transform: translateX(0);
+    transition: transform 0.2s ease;
+    align-self: end;
+  }
+
+  .game:hover .go,
+  .game:focus-visible .go{
+    transform: translateX(8px);
+  }
+
+  @media (max-width: 640px){
+    .game{
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+    }
+    .game .kind{ grid-column: 1; }
+    .game .go{ grid-row: 1; grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" aria-label="Sides">
+  <canvas id="heroMaze" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <h1 class="brand">Sides</h1>
+    <p class="lede">Small games. No account. Arrow keys welcome.</p>
+    <a class="cta" href="#games">See the games</a>
+  </div>
+</section>
+
+<section class="hall" id="games">
+  <div class="hall-head">
+    <h2>The hall</h2>
+    <p>A round should fit in a tea break. Pick a shelf, play, leave.</p>
+    <nav class="jumps" aria-label="Categories">
+      <a href="#retro">Retro</a>
+      <a href="#puzzle">Puzzle</a>
+      <a href="#reflex">Reflex</a>
+      <a href="#wander">Wander</a>
+    </nav>
+  </div>
+
+  <div class="cat" id="retro">
+    <h3>Retro</h3>
+    <p class="blurb">Arcade thumbs. Die, restart, one more coin.</p>
+    <nav class="list" aria-label="Retro games">
+      <a class="game" href="coil.html">
+        <span class="name">Coil</span>
+        <span class="kind">Snake · eat, turn, don’t bite</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="brick-row.html">
+        <span class="name">Brick Row</span>
+        <span class="kind">Breakout · one paddle, three lives</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="gallery-shot.html">
+        <span class="name">Gallery Shot</span>
+        <span class="kind">Carnival · thirty seconds of ducks</span>
+        <span class="go">Play →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="cat" id="puzzle">
+    <h3>Puzzle</h3>
+    <p class="blurb">Think once, tap twice, board’s done.</p>
+    <nav class="list" aria-label="Puzzle games">
+      <a class="game" href="iron-circuit.html">
+        <span class="name">Iron Circuit</span>
+        <span class="kind">Tiles · rotate to connect</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="twin-press.html">
+        <span class="name">Twin Press</span>
+        <span class="kind">Memory · eight pairs</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="flood-field.html">
+        <span class="name">Flood Field</span>
+        <span class="kind">Fill · one colour, whole board</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="bolt-lock.html">
+        <span class="name">Bolt Lock</span>
+        <span class="kind">Code · four colours, eight tries</span>
+        <span class="go">Play →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="cat" id="reflex">
+    <h3>Reflex</h3>
+    <p class="blurb">Don’t plan it. Hit it.</p>
+    <nav class="list" aria-label="Reflex games">
+      <a class="game" href="tide-cut.html">
+        <span class="name">Tide Cut</span>
+        <span class="kind">River · three lanes</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="high-beam.html">
+        <span class="name">High Beam</span>
+        <span class="kind">Timing · stack the tower</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="wharf-knock.html">
+        <span class="name">Wharf Knock</span>
+        <span class="kind">Tap · twenty-five seconds</span>
+        <span class="go">Play →</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="cat" id="wander">
+    <h3>Wander</h3>
+    <p class="blurb">A short walk in the dark.</p>
+    <nav class="list" aria-label="Wander games">
+      <a class="game" href="torchlit-labyrinth.html">
+        <span class="name">Torchlit Labyrinth</span>
+        <span class="kind">Maze · fog of war</span>
+        <span class="go">Play →</span>
+      </a>
+      <a class="game" href="clear-run.html">
+        <span class="name">Clear Run</span>
+        <span class="kind">Maze · lights on, race the clock</span>
+        <span class="go">Play →</span>
+      </a>
+    </nav>
+  </div>
+</section>
+
+<script>
+(() => {
+  const canvas = document.getElementById('heroMaze');
+  const ctx = canvas.getContext('2d');
+  const COLS = 21, ROWS = 13, CELL = 48;
+  let grid, walker, visited, t = 0;
+
+  function makeGrid(){
+    const g = [];
+    for (let y = 0; y < ROWS; y++){
+      const row = [];
+      for (let x = 0; x < COLS; x++){
+        row.push({ x, y, walls:{ N:true,S:true,E:true,W:true }, visited:false });
+      }
+      g.push(row);
+    }
+    return g;
+  }
+
+  function neighbors(cell){
+    const { x, y } = cell, list = [];
+    if (y > 0)        list.push({ dir:'N', opp:'S', cell: grid[y-1][x] });
+    if (y < ROWS - 1) list.push({ dir:'S', opp:'N', cell: grid[y+1][x] });
+    if (x > 0)        list.push({ dir:'W', opp:'E', cell: grid[y][x-1] });
+    if (x < COLS - 1) list.push({ dir:'E', opp:'W', cell: grid[y][x+1] });
+    return list;
+  }
+
+  function generate(){
+    grid = makeGrid();
+    const stack = [grid[0][0]];
+    grid[0][0].visited = true;
+    while (stack.length){
+      const cur = stack[stack.length - 1];
+      const opts = neighbors(cur).filter(n => !n.cell.visited);
+      if (!opts.length){ stack.pop(); continue; }
+      const pick = opts[Math.floor(Math.random() * opts.length)];
+      cur.walls[pick.dir] = false;
+      pick.cell.walls[pick.opp] = false;
+      pick.cell.visited = true;
+      stack.push(pick.cell);
+    }
+  }
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.ceil(innerWidth * dpr);
+    canvas.height = Math.ceil(innerHeight * dpr);
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function openDirs(cell){
+    const d = [];
+    if (!cell.walls.N) d.push({ x:0, y:-1 });
+    if (!cell.walls.S) d.push({ x:0, y:1 });
+    if (!cell.walls.E) d.push({ x:1, y:0 });
+    if (!cell.walls.W) d.push({ x:-1, y:0 });
+    return d;
+  }
+
+  function stepWalker(){
+    const cell = grid[Math.round(walker.y)][Math.round(walker.x)];
+    const dirs = openDirs(cell);
+    let next = dirs[Math.floor(Math.random() * dirs.length)];
+    if (dirs.length > 1){
+      const back = dirs.find(d => d.x === -walker.vx && d.y === -walker.vy);
+      const forward = dirs.filter(d => d !== back);
+      next = forward[Math.floor(Math.random() * forward.length)] || next;
+    }
+    walker.vx = next.x;
+    walker.vy = next.y;
+    walker.tx = Math.max(0, Math.min(COLS - 1, walker.x + next.x));
+    walker.ty = Math.max(0, Math.min(ROWS - 1, walker.y + next.y));
+    walker.moving = true;
+    walker.prog = 0;
+  }
+
+  function markSeen(){
+    for (let y = 0; y < ROWS; y++){
+      for (let x = 0; x < COLS; x++){
+        if (Math.hypot(x - walker.x, y - walker.y) <= 3.2) visited.add(x + ',' + y);
+      }
+    }
+  }
+
+  function draw(){
+    const w = innerWidth, h = innerHeight;
+    ctx.fillStyle = '#123328';
+    ctx.fillRect(0, 0, w, h);
+
+    const mazeW = COLS * CELL, mazeH = ROWS * CELL;
+    const ox = (w - mazeW) / 2, oy = (h - mazeH) / 2;
+
+    for (let y = 0; y < ROWS; y++){
+      for (let x = 0; x < COLS; x++){
+        if (!visited.has(x + ',' + y)) continue;
+        const d = Math.hypot(x - walker.x, y - walker.y);
+        const b = Math.max(0.12, 1 - d / 4.4);
+        ctx.fillStyle = `rgba(29, 74, 56, ${b})`;
+        ctx.fillRect(ox + x * CELL, oy + y * CELL, CELL, CELL);
+        const cell = grid[y][x];
+        ctx.strokeStyle = `rgba(239, 224, 106, ${0.18 + b * 0.45})`;
+        ctx.lineWidth = 2;
+        const px = ox + x * CELL, py = oy + y * CELL;
+        ctx.beginPath();
+        if (cell.walls.N){ ctx.moveTo(px, py); ctx.lineTo(px + CELL, py); }
+        if (cell.walls.S){ ctx.moveTo(px, py + CELL); ctx.lineTo(px + CELL, py + CELL); }
+        if (cell.walls.W){ ctx.moveTo(px, py); ctx.lineTo(px, py + CELL); }
+        if (cell.walls.E){ ctx.moveTo(px + CELL, py); ctx.lineTo(px + CELL, py + CELL); }
+        ctx.stroke();
+      }
+    }
+
+    const px = ox + walker.x * CELL + CELL / 2;
+    const py = oy + walker.y * CELL + CELL / 2;
+    const flicker = 0.88 + 0.12 * Math.sin(t / 90);
+    const glow = ctx.createRadialGradient(px, py, 4, px, py, CELL * 3.4 * flicker);
+    glow.addColorStop(0, 'rgba(239, 224, 106, 0.22)');
+    glow.addColorStop(1, 'rgba(239, 224, 106, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#efe06a';
+    ctx.beginPath();
+    ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    const fade = ctx.createLinearGradient(0, h * 0.35, 0, h);
+    fade.addColorStop(0, 'rgba(18, 51, 40, 0)');
+    fade.addColorStop(1, 'rgba(18, 51, 40, 0.72)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function loop(now){
+    t = now;
+    if (!walker.moving) stepWalker();
+    walker.prog += 0.045;
+    if (walker.prog >= 1){
+      walker.x = walker.tx;
+      walker.y = walker.ty;
+      walker.moving = false;
+    } else {
+      walker.x = walker.x + (walker.tx - walker.x) * 0.08;
+      walker.y = walker.y + (walker.ty - walker.y) * 0.08;
+    }
+    markSeen();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  generate();
+  walker = { x: 0, y: 0, tx: 0, ty: 0, vx: 1, vy: 0, moving: false, prog: 0 };
+  visited = new Set(['0,0']);
+  resize();
+  addEventListener('resize', resize);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

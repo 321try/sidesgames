@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flood Field — Sides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#1a1f18; --paper:#e6e0d2; }
+  html,body{ margin:0; min-height:100%; background:radial-gradient(ellipse at center,#2c3328,#1a1f18); color:var(--paper); font-family:"Red Hat Text",Georgia,serif; }
+  .sitebar{ position:absolute; top:12px; left:16px; z-index:5; font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.95rem; }
+  .sitebar a{ color:#efe06a; text-decoration:none; }
+  #screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:56px 16px 24px; box-sizing:border-box; }
+  h1{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 4px; font-size:clamp(1.6rem,4vw,2.4rem); color:#efe06a; }
+  .subtitle{ margin:0 0 12px; font-style:italic; opacity:0.8; text-align:center; }
+  #hud{ display:flex; gap:20px; margin-bottom:12px; }
+  #hud span{ color:#efe06a; font-weight:600; }
+  #board{ display:grid; grid-template-columns:repeat(12, 22px); gap:2px; background:#111; padding:4px; }
+  #board i{ display:block; width:22px; height:22px; }
+  #pal{ display:flex; gap:8px; margin-top:14px; }
+  #pal button{ width:36px; height:36px; border:3px solid transparent; cursor:pointer; padding:0; }
+  #pal button:hover, #pal button:focus{ border-color:#fff; }
+  button.act{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.1em; text-transform:uppercase; border:0; background:#efe06a; color:#1a1f18; padding:10px 18px; cursor:pointer; font-size:1rem; margin-top:14px; }
+  .hint{ margin-top:12px; opacity:0.7; font-size:0.9rem; }
+  #overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(26,31,24,0.92); text-align:center; }
+  #overlay.show{ display:flex; }
+  #overlay h2{ font-family:"Big Shoulders Display",Impact,sans-serif; text-transform:uppercase; margin:0 0 8px; color:#efe06a; }
+  @media (max-width:420px){ #board{ grid-template-columns:repeat(12, 18px); } #board i{ width:18px; height:18px; } }
+</style>
+</head>
+<body>
+<a class="sitebar" href="index.html">← Sides</a>
+<div id="screen">
+  <h1>Flood Field</h1>
+  <p class="subtitle">Paint from the corner. Whole field, sixteen strokes.</p>
+  <div id="hud">
+    <div>Left: <span id="left">16</span></div>
+    <div>Best left: <span id="best">—</span></div>
+  </div>
+  <div id="board"></div>
+  <div id="pal"></div>
+  <button class="act" id="newBtn" type="button">New field</button>
+  <p class="hint">Tap a colour to flood from the top-left</p>
+</div>
+<div id="overlay">
+  <h2 id="title">Field flooded</h2>
+  <p id="stats"></p>
+  <button class="act" id="again" type="button" style="margin-top:14px;">New field</button>
+</div>
+<script>
+(() => {
+  const N = 12, MOVES = 16, KEY = 'sides-flood-best';
+  const COLORS = ['#c4452d','#d9a441','#3d7a55','#6ea8c9','#b07cc6','#e8e4da'];
+  const boardEl = document.getElementById('board');
+  const palEl = document.getElementById('pal');
+  const leftEl = document.getElementById('left');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const title = document.getElementById('title');
+  const stats = document.getElementById('stats');
+
+  let grid, left, over;
+
+  function readBest(){ bestEl.textContent = localStorage.getItem(KEY) ?? '—'; }
+
+  function reset(){
+    grid = Array.from({ length: N * N }, () => Math.floor(Math.random() * COLORS.length));
+    left = MOVES; over = false;
+    overlay.classList.remove('show');
+    leftEl.textContent = String(MOVES);
+    readBest();
+    paint();
+  }
+
+  function paint(){
+    boardEl.innerHTML = grid.map(c => `<i style="background:${COLORS[c]}"></i>`).join('');
+  }
+
+  function flood(color){
+    if (over) return;
+    const start = grid[0];
+    if (color === start) return;
+    const stack = [0];
+    const seen = new Set([0]);
+    while (stack.length){
+      const i = stack.pop();
+      if (grid[i] !== start) continue;
+      grid[i] = color;
+      const x = i % N, y = Math.floor(i / N);
+      const nbs = [];
+      if (x > 0) nbs.push(i - 1);
+      if (x < N - 1) nbs.push(i + 1);
+      if (y > 0) nbs.push(i - N);
+      if (y < N - 1) nbs.push(i + N);
+      for (const n of nbs){
+        if (!seen.has(n) && grid[n] === start){ seen.add(n); stack.push(n); }
+      }
+    }
+    left--;
+    leftEl.textContent = String(left);
+    paint();
+    if (grid.every(c => c === color)){
+      over = true;
+      const prev = localStorage.getItem(KEY);
+      if (prev === null || left > Number(prev)) localStorage.setItem(KEY, String(left));
+      readBest();
+      title.textContent = 'Field flooded';
+      stats.textContent = 'Moves left: ' + left;
+      overlay.classList.add('show');
+    } else if (left <= 0){
+      over = true;
+      title.textContent = 'Field holds';
+      stats.textContent = 'Out of strokes';
+      overlay.classList.add('show');
+    }
+  }
+
+  COLORS.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.style.background = c;
+    b.setAttribute('aria-label', 'Flood ' + (i + 1));
+    b.addEventListener('click', () => flood(i));
+    palEl.appendChild(b);
+  });
+
+  document.getElementById('again').addEventListener('click', reset);
+  document.getElementById('newBtn').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

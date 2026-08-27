@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Brick Row — Sides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{ --navy:#1c2740; --brick:#c4452d; --bat:#efe06a; --paper:#e8e4da; }
+  html,body{ margin:0; height:100%; overflow:hidden; background:radial-gradient(ellipse at top,#2a3a5c,#1c2740); color:var(--paper); font-family:"Red Hat Text",Georgia,serif; }
+  .sitebar{ position:absolute; top:12px; left:16px; z-index:5; font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.95rem; }
+  .sitebar a{ color:var(--bat); text-decoration:none; }
+  #screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:52px 16px 16px; box-sizing:border-box; }
+  h1{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 4px; font-size:clamp(1.6rem,4vw,2.4rem); color:var(--bat); }
+  .subtitle{ margin:0 0 12px; font-style:italic; opacity:0.8; text-align:center; }
+  #hud{ display:flex; gap:20px; margin-bottom:10px; }
+  #hud span{ color:var(--bat); font-weight:600; }
+  #wrap{ position:relative; border:5px solid #12182a; }
+  canvas{ display:block; background:#12182a; max-width:min(92vw,360px); height:auto; touch-action:none; cursor:none; }
+  #overlay{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(18,24,42,0.9); text-align:center; padding:20px; }
+  #overlay.show{ display:flex; }
+  #overlay h2{ font-family:"Big Shoulders Display",Impact,sans-serif; text-transform:uppercase; margin:0 0 8px; color:var(--bat); }
+  button{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.1em; text-transform:uppercase; border:0; background:var(--bat); color:#12182a; padding:10px 18px; cursor:pointer; font-size:1rem; }
+  .hint{ margin-top:12px; opacity:0.7; font-size:0.9rem; }
+</style>
+</head>
+<body>
+<a class="sitebar" href="index.html">← Sides</a>
+<div id="screen">
+  <h1>Brick Row</h1>
+  <p class="subtitle">Clear the wall. Three lives. Don’t drop the ball.</p>
+  <div id="hud">
+    <div>Score: <span id="score">0</span></div>
+    <div>Lives: <span id="lives">3</span></div>
+    <div>Best: <span id="best">—</span></div>
+  </div>
+  <div id="wrap">
+    <canvas id="game" width="360" height="520"></canvas>
+    <div id="overlay">
+      <h2 id="title">Wall stands</h2>
+      <p id="stats"></p>
+      <button id="again" type="button" style="margin-top:14px;">New wall</button>
+    </div>
+  </div>
+  <p class="hint">Move with mouse, finger, or ← →</p>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = 360, H = 520, KEY = 'sides-brick-best';
+  const scoreEl = document.getElementById('score');
+  const livesEl = document.getElementById('lives');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const title = document.getElementById('title');
+  const stats = document.getElementById('stats');
+
+  const COLS = 8, ROWS = 5, BW = 40, BH = 16, GAP = 4, OX = 12, OY = 48;
+  let bricks, paddle, ball, lives, score, wait, over, keys;
+
+  function readBest(){ bestEl.textContent = localStorage.getItem(KEY) || '—'; }
+
+  function reset(){
+    bricks = [];
+    const colors = ['#c4452d','#d9783a','#efe06a','#7eb89a','#6ea8c9'];
+    for (let r = 0; r < ROWS; r++){
+      for (let c = 0; c < COLS; c++){
+        bricks.push({ x: OX + c * (BW + GAP), y: OY + r * (BH + GAP), w: BW, h: BH, live: true, color: colors[r] });
+      }
+    }
+    paddle = { x: W / 2 - 36, y: H - 36, w: 72, h: 10 };
+    ball = { x: W / 2, y: H - 56, vx: 2.4, vy: -3.2, r: 6 };
+    lives = 3; score = 0; wait = true; over = false; keys = { l:false, r:false };
+    overlay.classList.remove('show');
+    scoreEl.textContent = '0';
+    livesEl.textContent = '3';
+    readBest();
+  }
+
+  function serve(){
+    wait = false;
+    ball.x = paddle.x + paddle.w / 2;
+    ball.y = paddle.y - 10;
+    ball.vx = (Math.random() < 0.5 ? -1 : 1) * 2.6;
+    ball.vy = -3.4;
+  }
+
+  function end(win){
+    over = true;
+    const prev = Number(localStorage.getItem(KEY) || 0);
+    if (score > prev) localStorage.setItem(KEY, String(score));
+    readBest();
+    title.textContent = win ? 'Wall down' : 'Ball dropped';
+    stats.textContent = 'Score: ' + score;
+    overlay.classList.add('show');
+  }
+
+  function loop(){
+    if (!over){
+      if (keys.l) paddle.x -= 6;
+      if (keys.r) paddle.x += 6;
+      paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
+      if (wait){
+        ball.x = paddle.x + paddle.w / 2;
+        ball.y = paddle.y - 10;
+      } else {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+        if (ball.x < ball.r || ball.x > W - ball.r) ball.vx *= -1;
+        if (ball.y < ball.r) ball.vy *= -1;
+        if (ball.y > H){
+          lives--;
+          livesEl.textContent = String(lives);
+          if (lives <= 0) end(false);
+          else wait = true;
+        }
+        if (ball.vy > 0 && ball.y + ball.r >= paddle.y && ball.y + ball.r <= paddle.y + paddle.h + 8 && ball.x > paddle.x && ball.x < paddle.x + paddle.w){
+          const hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+          ball.vx = hit * 3.6;
+          ball.vy = -Math.abs(ball.vy);
+        }
+        for (const b of bricks){
+          if (!b.live) continue;
+          if (ball.x > b.x && ball.x < b.x + b.w && ball.y > b.y && ball.y < b.y + b.h){
+            b.live = false;
+            ball.vy *= -1;
+            score += 10;
+            scoreEl.textContent = String(score);
+            ball.vx *= 1.02;
+            ball.vy *= 1.02;
+          }
+        }
+        if (bricks.every(b => !b.live)) end(true);
+      }
+    }
+
+    ctx.fillStyle = '#12182a';
+    ctx.fillRect(0, 0, W, H);
+    for (const b of bricks){
+      if (!b.live) continue;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+    }
+    ctx.fillStyle = '#efe06a';
+    ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fill();
+    requestAnimationFrame(loop);
+  }
+
+  function moveTo(clientX){
+    const rect = canvas.getBoundingClientRect();
+    paddle.x = (clientX - rect.left) * (W / rect.width) - paddle.w / 2;
+  }
+  canvas.addEventListener('pointermove', e => moveTo(e.clientX));
+  canvas.addEventListener('pointerdown', () => { if (wait && !over) serve(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = true;
+    if (e.key === 'ArrowRight' || e.key === 'd') keys.r = true;
+    if (e.key === ' ' && wait && !over){ e.preventDefault(); serve(); }
+  });
+  addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = false;
+    if (e.key === 'ArrowRight' || e.key === 'd') keys.r = false;
+  });
+  document.getElementById('again').addEventListener('click', reset);
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

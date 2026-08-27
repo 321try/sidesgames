@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Torchlit Labyrinth — Sides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone-dark:   #17140f;
+    --stone-mid:    #241f18;
+    --stone-wall:   #3a2f22;
+    --torch-amber:  #e8a854;
+    --torch-glow:   rgba(232, 168, 84, 0.35);
+    --player-blue:  #8fd3f4;
+    --exit-gold:    #f4c542;
+    --parchment:    #e8dcc4;
+    --parchment-dim:#a89b7d;
+    --ember:        #d9622b;
+  }
+
+  html, body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background: radial-gradient(ellipse at center, var(--stone-mid) 0%, var(--stone-dark) 75%);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--parchment);
+    overflow: hidden;
+  }
+
+  .sitebar{
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    z-index: 5;
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+  }
+  .sitebar a{
+    color: var(--torch-amber);
+    text-decoration: none;
+  }
+  .sitebar a:hover{ text-decoration: underline; }
+
+  #screen{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding: 48px 16px 16px;
+    box-sizing: border-box;
+  }
+
+  h1{
+    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    letter-spacing: 0.08em;
+    margin: 0 0 4px 0;
+    color: var(--torch-amber);
+    text-shadow: 0 0 18px var(--torch-glow);
+    text-transform: uppercase;
+  }
+
+  .subtitle{
+    color: var(--parchment-dim);
+    font-style: italic;
+    margin: 0 0 14px 0;
+    font-size: 0.95rem;
+    text-align:center;
+  }
+
+  #hud{
+    display:flex;
+    gap: 18px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    color: var(--parchment-dim);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  #hud span{ color: var(--torch-amber); font-weight:bold; }
+
+  .diff{
+    display:flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .diff button{
+    font-family: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--parchment-dim);
+    border: 1px solid var(--stone-wall);
+    border-radius: 3px;
+    cursor: pointer;
+    box-shadow: none;
+    font-weight: normal;
+  }
+  .diff button.on,
+  .diff button:hover{
+    color: var(--stone-dark);
+    background: var(--torch-amber);
+    border-color: var(--torch-amber);
+  }
+
+  #canvasWrap{
+    position:relative;
+    border: 6px solid var(--stone-wall);
+    border-radius: 6px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.7), inset 0 0 30px rgba(0,0,0,0.6);
+    background: #000;
+    touch-action: none;
+  }
+
+  canvas{
+    display:block;
+    image-rendering: pixelated;
+    max-width: 100%;
+    height: auto;
+  }
+
+  #controls{
+    margin-top: 14px;
+    display:flex;
+    gap: 12px;
+    align-items:center;
+    flex-wrap: wrap;
+    justify-content:center;
+  }
+
+  button{
+    font-family: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    background: linear-gradient(180deg, var(--torch-amber), var(--ember));
+    color: var(--stone-dark);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 3px 0 #7a3814, 0 0 14px var(--torch-glow);
+    transition: transform 0.08s ease;
+  }
+  button:hover{ filter: brightness(1.08); }
+  button:active{ transform: translateY(2px); box-shadow: 0 1px 0 #7a3814; }
+
+  .hint{
+    color: var(--parchment-dim);
+    font-size: 0.85rem;
+  }
+
+  #overlay{
+    position:absolute;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    background: rgba(10, 8, 5, 0.88);
+    text-align:center;
+    padding: 20px;
+    box-sizing:border-box;
+  }
+
+  #overlay.show{ display:flex; }
+
+  #overlay h2{
+    color: var(--exit-gold);
+    text-shadow: 0 0 20px rgba(244,197,66,0.6);
+    font-size: 1.6rem;
+    margin: 0 0 10px 0;
+    letter-spacing: 0.06em;
+  }
+
+  #overlay p{ margin: 4px 0; color: var(--parchment); }
+
+  #pad{
+    display: none;
+    margin-top: 14px;
+    grid-template-columns: 56px 56px 56px;
+    grid-template-rows: 48px 48px 48px;
+    gap: 6px;
+  }
+  #pad button{
+    padding: 0;
+    font-size: 1.1rem;
+    box-shadow: 0 2px 0 #7a3814;
+  }
+  #pad .n{ grid-column: 2; grid-row: 1; }
+  #pad .w{ grid-column: 1; grid-row: 2; }
+  #pad .e{ grid-column: 3; grid-row: 2; }
+  #pad .s{ grid-column: 2; grid-row: 3; }
+
+  @media (max-width: 720px){
+    #pad{ display: grid; }
+    .hint{ display: none; }
+  }
+</style>
+</head>
+<body>
+
+<a class="sitebar" href="index.html">← Sides</a>
+
+<div id="screen">
+  <h1>Torchlit Labyrinth</h1>
+  <p class="subtitle">Find the golden exit before your torch reveals it too late.</p>
+
+  <div id="hud">
+    <div>Time: <span id="timeVal">0.0s</span></div>
+    <div>Steps: <span id="stepVal">0</span></div>
+    <div>Best: <span id="bestVal">—</span></div>
+  </div>
+
+  <div class="diff" role="group" aria-label="Difficulty">
+    <button data-diff="easy" type="button">Easy</button>
+    <button data-diff="normal" type="button" class="on">Normal</button>
+    <button data-diff="hard" type="button">Hard</button>
+  </div>
+
+  <div id="canvasWrap">
+    <canvas id="game"></canvas>
+    <div id="overlay">
+      <h2 id="overlayTitle">You Escaped!</h2>
+      <p id="overlayStats"></p>
+      <button id="playAgainBtn" type="button" style="margin-top:14px;">New Maze</button>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="newMazeBtn" type="button">New Maze</button>
+    <span class="hint">Arrow keys or WASD · swipe on the maze</span>
+  </div>
+
+  <div id="pad" aria-hidden="true">
+    <button class="n" type="button" data-dir="N">▲</button>
+    <button class="w" type="button" data-dir="W">◀</button>
+    <button class="e" type="button" data-dir="E">▶</button>
+    <button class="s" type="button" data-dir="S">▼</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DIFFS = {
+    easy:   { cols: 11, rows: 11, torch: 3.4, cell: 34 },
+    normal: { cols: 15, rows: 15, torch: 2.6, cell: 32 },
+    hard:   { cols: 21, rows: 21, torch: 2.15, cell: 24 }
+  };
+  let COLS = 15, ROWS = 15, TORCH_RADIUS = 2.6, CELL = 32;
+  let difficulty = 'normal';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const timeValEl = document.getElementById('timeVal');
+  const stepValEl = document.getElementById('stepVal');
+  const bestValEl = document.getElementById('bestVal');
+  const overlay = document.getElementById('overlay');
+  const overlayStats = document.getElementById('overlayStats');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const newMazeBtn = document.getElementById('newMazeBtn');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  function bestKey(){ return 'sides-torchlit-best-' + difficulty; }
+
+  function readBest(){
+    const v = localStorage.getItem(bestKey());
+    bestValEl.textContent = v ? v + 's' : '—';
+  }
+
+  function makeGrid(cols, rows){
+    const grid = [];
+    for (let y = 0; y < rows; y++){
+      const row = [];
+      for (let x = 0; x < cols; x++){
+        row.push({ x, y, walls: { N:true, S:true, E:true, W:true }, visited:false });
+      }
+      grid.push(row);
+    }
+    return grid;
+  }
+
+  function neighbors(grid, cell){
+    const { x, y } = cell;
+    const list = [];
+    if (y > 0)        list.push({ dir:'N', opp:'S', cell: grid[y-1][x] });
+    if (y < ROWS - 1)  list.push({ dir:'S', opp:'N', cell: grid[y+1][x] });
+    if (x > 0)        list.push({ dir:'W', opp:'E', cell: grid[y][x-1] });
+    if (x < COLS - 1)  list.push({ dir:'E', opp:'W', cell: grid[y][x+1] });
+    return list;
+  }
+
+  function generateMaze(){
+    const grid = makeGrid(COLS, ROWS);
+    const stack = [];
+    let current = grid[0][0];
+    current.visited = true;
+    stack.push(current);
+
+    while (stack.length){
+      current = stack[stack.length - 1];
+      const options = neighbors(grid, current).filter(n => !n.cell.visited);
+      if (options.length === 0){
+        stack.pop();
+        continue;
+      }
+      const choice = options[Math.floor(Math.random() * options.length)];
+      current.walls[choice.dir] = false;
+      choice.cell.walls[choice.opp] = false;
+      choice.cell.visited = true;
+      stack.push(choice.cell);
+    }
+    return grid;
+  }
+
+  let grid, player, exitCell, startTime, elapsed, steps, finished, timerHandle;
+  let visited;
+
+  function applyDiff(name){
+    difficulty = name;
+    const d = DIFFS[name];
+    COLS = d.cols; ROWS = d.rows; TORCH_RADIUS = d.torch; CELL = d.cell;
+    canvas.width = COLS * CELL;
+    canvas.height = ROWS * CELL;
+    document.querySelectorAll('.diff button').forEach(b => {
+      b.classList.toggle('on', b.dataset.diff === name);
+    });
+    readBest();
+  }
+
+  function newGame(){
+    grid = generateMaze();
+    player = { x: 0, y: 0 };
+    exitCell = { x: COLS - 1, y: ROWS - 1 };
+    steps = 0;
+    finished = false;
+    startTime = performance.now();
+    elapsed = 0;
+    visited = new Set();
+    markVisited(player.x, player.y);
+    overlay.classList.remove('show');
+    overlayTitle.textContent = 'You Escaped!';
+    stepValEl.textContent = '0';
+    timeValEl.textContent = '0.0s';
+    draw();
+  }
+
+  function markVisited(x, y){
+    for (let yy = 0; yy < ROWS; yy++){
+      for (let xx = 0; xx < COLS; xx++){
+        const d = Math.hypot(xx - x, yy - y);
+        if (d <= TORCH_RADIUS) visited.add(`${xx},${yy}`);
+      }
+    }
+  }
+
+  function canMove(cell, dir){
+    return !cell.walls[dir];
+  }
+
+  function tryMove(dx, dy, dir){
+    if (finished) return;
+    const cell = grid[player.y][player.x];
+    if (!canMove(cell, dir)) return;
+    player.x += dx;
+    player.y += dy;
+    steps++;
+    stepValEl.textContent = String(steps);
+    markVisited(player.x, player.y);
+
+    if (player.x === exitCell.x && player.y === exitCell.y){
+      winGame();
+    }
+    draw();
+  }
+
+  function winGame(){
+    finished = true;
+    clearInterval(timerHandle);
+    const finalTime = ((performance.now() - startTime) / 1000).toFixed(1);
+    const prev = localStorage.getItem(bestKey());
+    const isBest = !prev || Number(finalTime) < Number(prev);
+    if (isBest){
+      localStorage.setItem(bestKey(), finalTime);
+      readBest();
+      overlayTitle.textContent = 'New best escape!';
+    }
+    overlayStats.textContent = `Time: ${finalTime}s   •   Steps: ${steps}`;
+    overlay.classList.add('show');
+  }
+
+  function draw(){
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let y = 0; y < ROWS; y++){
+      for (let x = 0; x < COLS; x++){
+        if (!visited.has(`${x},${y}`)) continue;
+        const d = Math.hypot(x - player.x, y - player.y);
+        const brightness = Math.max(0.18, 1 - d / (TORCH_RADIUS + 1.5));
+
+        ctx.fillStyle = `rgba(58, 47, 34, ${brightness})`;
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+
+        const cell = grid[y][x];
+        ctx.strokeStyle = `rgba(20, 16, 10, ${Math.min(1, brightness + 0.3)})`;
+        ctx.lineWidth = 3;
+        const px = x * CELL, py = y * CELL;
+
+        ctx.beginPath();
+        if (cell.walls.N){ ctx.moveTo(px, py); ctx.lineTo(px + CELL, py); }
+        if (cell.walls.S){ ctx.moveTo(px, py + CELL); ctx.lineTo(px + CELL, py + CELL); }
+        if (cell.walls.W){ ctx.moveTo(px, py); ctx.lineTo(px, py + CELL); }
+        if (cell.walls.E){ ctx.moveTo(px + CELL, py); ctx.lineTo(px + CELL, py + CELL); }
+        ctx.stroke();
+      }
+    }
+
+    if (visited.has(`${exitCell.x},${exitCell.y}`)){
+      const ex = exitCell.x * CELL + CELL / 2;
+      const ey = exitCell.y * CELL + CELL / 2;
+      const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 250);
+      const grad = ctx.createRadialGradient(ex, ey, 2, ex, ey, CELL * 0.9);
+      grad.addColorStop(0, `rgba(244, 197, 66, ${0.9 * pulse})`);
+      grad.addColorStop(1, 'rgba(244, 197, 66, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(exitCell.x * CELL - CELL, exitCell.y * CELL - CELL, CELL * 3, CELL * 3);
+      ctx.fillStyle = '#f4c542';
+      ctx.beginPath();
+      ctx.arc(ex, ey, CELL * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const px = player.x * CELL + CELL / 2;
+    const py = player.y * CELL + CELL / 2;
+    const flicker = 0.85 + 0.15 * Math.sin(performance.now() / 90);
+    const glow = ctx.createRadialGradient(px, py, 2, px, py, CELL * TORCH_RADIUS * flicker);
+    glow.addColorStop(0, 'rgba(232, 168, 84, 0.28)');
+    glow.addColorStop(1, 'rgba(232, 168, 84, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#8fd3f4';
+    ctx.shadowColor = '#8fd3f4';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(px, py, CELL * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  const DIR_MOVE = {
+    N: [0, -1, 'N'],
+    S: [0, 1, 'S'],
+    W: [-1, 0, 'W'],
+    E: [1, 0, 'E']
+  };
+
+  window.addEventListener('keydown', (e) => {
+    const map = {
+      ArrowUp:'N', w:'N', W:'N',
+      ArrowDown:'S', s:'S', S:'S',
+      ArrowLeft:'W', a:'W', A:'W',
+      ArrowRight:'E', d:'E', D:'E'
+    };
+    const dir = map[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    tryMove(...DIR_MOVE[dir]);
+  });
+
+  document.getElementById('pad').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    tryMove(...DIR_MOVE[btn.dataset.dir]);
+  });
+
+  let touchStart = null;
+  canvas.addEventListener('touchstart', (e) => {
+    const t = e.changedTouches[0];
+    touchStart = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  canvas.addEventListener('touchend', (e) => {
+    if (!touchStart) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.hypot(dx, dy) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) tryMove(...DIR_MOVE[dx > 0 ? 'E' : 'W']);
+    else tryMove(...DIR_MOVE[dy > 0 ? 'S' : 'N']);
+  }, { passive: true });
+
+  document.querySelectorAll('.diff button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyDiff(btn.dataset.diff);
+      restart();
+    });
+  });
+
+  function restart(){
+    clearInterval(timerHandle);
+    startTimer();
+    newGame();
+  }
+
+  newMazeBtn.addEventListener('click', restart);
+  playAgainBtn.addEventListener('click', restart);
+
+  function startTimer(){
+    timerHandle = setInterval(() => {
+      if (finished) return;
+      elapsed = (performance.now() - startTime) / 1000;
+      timeValEl.textContent = elapsed.toFixed(1) + 's';
+    }, 100);
+  }
+
+  function renderLoop(){
+    draw();
+    requestAnimationFrame(renderLoop);
+  }
+
+  applyDiff('normal');
+  newGame();
+  startTimer();
+  renderLoop();
+})();
+</script>
+</body>
+</html>

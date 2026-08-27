@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wharf Knock — Sides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#1a2430; --plank:#6a4a2a; --foam:#d7efe6; --crab:#c4452d; }
+  html,body{ margin:0; min-height:100%; background:radial-gradient(ellipse at top,#3a6a7a,#1a2430); color:var(--foam); font-family:"Red Hat Text",Georgia,serif; }
+  .sitebar{ position:absolute; top:12px; left:16px; z-index:5; font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.95rem; }
+  .sitebar a{ color:#efe06a; text-decoration:none; }
+  #screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:56px 16px 24px; box-sizing:border-box; }
+  h1{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 4px; font-size:clamp(1.6rem,4vw,2.4rem); color:#efe06a; }
+  .subtitle{ margin:0 0 12px; font-style:italic; opacity:0.85; text-align:center; }
+  #hud{ display:flex; gap:20px; margin-bottom:14px; }
+  #hud span{ color:#efe06a; font-weight:600; }
+  #grid{ display:grid; grid-template-columns:repeat(3, 96px); gap:14px; }
+  .hole{ width:96px; height:96px; border:0; border-radius:50%; background:#0e1c24; position:relative; overflow:hidden; cursor:pointer; padding:0; }
+  .hole::after{ content:''; position:absolute; inset:auto 8px 8px; height:14px; background:#1a3040; }
+  .crab{ position:absolute; left:18px; right:18px; bottom:18px; height:52px; background:var(--crab); clip-path: ellipse(50% 45% at 50% 55%); transform: translateY(70px); transition: transform 0.12s ease; }
+  .hole.up .crab{ transform: translateY(0); }
+  button.act{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.1em; text-transform:uppercase; border:0; background:#efe06a; color:var(--ink); padding:10px 18px; cursor:pointer; font-size:1rem; }
+  .hint{ margin-top:14px; opacity:0.8; font-size:0.9rem; }
+  #overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(26,36,48,0.92); text-align:center; }
+  #overlay.show{ display:flex; }
+  #overlay h2{ font-family:"Big Shoulders Display",Impact,sans-serif; text-transform:uppercase; margin:0 0 8px; color:#efe06a; }
+  @media (max-width:420px){ #grid{ grid-template-columns:repeat(3, 80px); gap:10px; } .hole{ width:80px; height:80px; } }
+</style>
+</head>
+<body>
+<a class="sitebar" href="index.html">← Sides</a>
+<div id="screen">
+  <h1>Wharf Knock</h1>
+  <p class="subtitle">Twenty-five seconds. Knock the crab. Miss the plank.</p>
+  <div id="hud">
+    <div>Hits: <span id="hits">0</span></div>
+    <div>Time: <span id="time">25</span></div>
+    <div>Best: <span id="best">—</span></div>
+  </div>
+  <div id="grid"></div>
+  <p class="hint">Tap a crab while it’s up</p>
+</div>
+<div id="overlay">
+  <h2>Tide out</h2>
+  <p id="stats"></p>
+  <button class="act" id="again" type="button" style="margin-top:14px;">New tide</button>
+</div>
+<script>
+(() => {
+  const KEY = 'sides-wharf-best';
+  const grid = document.getElementById('grid');
+  const hitsEl = document.getElementById('hits');
+  const timeEl = document.getElementById('time');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const stats = document.getElementById('stats');
+  const holes = [];
+
+  let hits, left, over, up, hideTimer, spawnTimer, clock;
+
+  function readBest(){ bestEl.textContent = localStorage.getItem(KEY) || '—'; }
+
+  for (let i = 0; i < 9; i++){
+    const b = document.createElement('button');
+    b.className = 'hole';
+    b.type = 'button';
+    b.innerHTML = '<span class="crab"></span>';
+    b.addEventListener('pointerdown', () => knock(i));
+    grid.appendChild(b);
+    holes.push(b);
+  }
+
+  function clearUp(){
+    holes.forEach(h => h.classList.remove('up'));
+    up = -1;
+  }
+
+  function spawn(){
+    if (over) return;
+    clearUp();
+    up = Math.floor(Math.random() * 9);
+    holes[up].classList.add('up');
+    const stay = Math.max(380, 820 - hits * 18);
+    hideTimer = setTimeout(() => { if (!over) clearUp(); }, stay);
+  }
+
+  function knock(i){
+    if (over || i !== up) return;
+    hits++;
+    hitsEl.textContent = String(hits);
+    clearTimeout(hideTimer);
+    clearUp();
+    spawn();
+  }
+
+  function finish(){
+    over = true;
+    clearTimeout(hideTimer);
+    clearTimeout(spawnTimer);
+    clearInterval(clock);
+    clearUp();
+    const prev = Number(localStorage.getItem(KEY) || 0);
+    if (hits > prev) localStorage.setItem(KEY, String(hits));
+    readBest();
+    stats.textContent = 'Hits: ' + hits;
+    overlay.classList.add('show');
+  }
+
+  function reset(){
+    clearTimeout(hideTimer);
+    clearTimeout(spawnTimer);
+    clearInterval(clock);
+    hits = 0; left = 25; over = false; up = -1;
+    overlay.classList.remove('show');
+    hitsEl.textContent = '0';
+    timeEl.textContent = '25';
+    readBest();
+    spawn();
+    spawnTimer = setInterval(() => { if (up === -1) spawn(); }, 900);
+    clock = setInterval(() => {
+      left--;
+      timeEl.textContent = String(left);
+      if (left <= 0) finish();
+    }, 1000);
+  }
+
+  document.getElementById('again').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

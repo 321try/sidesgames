@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolt Lock — Sides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#1c1814; --iron:#c4b8a1; --live:#d9a441; }
+  html,body{ margin:0; min-height:100%; background:radial-gradient(ellipse at center,#3a342c,#1c1814); color:var(--iron); font-family:"Red Hat Text",Georgia,serif; }
+  .sitebar{ position:absolute; top:12px; left:16px; z-index:5; font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.95rem; }
+  .sitebar a{ color:var(--live); text-decoration:none; }
+  #screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:56px 16px 24px; box-sizing:border-box; }
+  h1{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 4px; font-size:clamp(1.6rem,4vw,2.4rem); color:var(--live); }
+  .subtitle{ margin:0 0 12px; font-style:italic; opacity:0.8; text-align:center; }
+  #hud{ margin-bottom:12px; }
+  #hud span{ color:var(--live); font-weight:600; }
+  #rows{ display:flex; flex-direction:column; gap:8px; }
+  .row{ display:flex; gap:8px; align-items:center; }
+  .peg{ width:28px; height:28px; border-radius:2px; background:#2a261f; border:1px solid #4a4034; }
+  .marks{ display:grid; grid-template-columns:12px 12px; gap:3px; margin-left:8px; }
+  .marks i{ width:12px; height:12px; background:#3a342c; display:block; }
+  .marks i.pos{ background:#efe06a; }
+  .marks i.col{ background:#c4b8a1; }
+  #guess{ display:flex; gap:8px; margin:16px 0 10px; }
+  #guess .slot{ width:40px; height:40px; background:#2a261f; border:2px solid #4a4034; cursor:pointer; }
+  #pal{ display:flex; gap:8px; }
+  #pal button{ width:32px; height:32px; border:0; cursor:pointer; }
+  button.act{ font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.1em; text-transform:uppercase; border:0; background:var(--live); color:var(--ink); padding:10px 18px; cursor:pointer; font-size:1rem; margin-top:12px; }
+  .hint{ margin-top:12px; opacity:0.7; font-size:0.9rem; max-width:36ch; text-align:center; }
+  #overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(28,24,20,0.92); text-align:center; }
+  #overlay.show{ display:flex; }
+  #overlay h2{ font-family:"Big Shoulders Display",Impact,sans-serif; text-transform:uppercase; margin:0 0 8px; color:var(--live); }
+</style>
+</head>
+<body>
+<a class="sitebar" href="index.html">← Sides</a>
+<div id="screen">
+  <h1>Bolt Lock</h1>
+  <p class="subtitle">Four bolts. Eight tries. Gold means the seat is right.</p>
+  <div id="hud">Tries left: <span id="left">8</span> · Best: <span id="best">—</span></div>
+  <div id="rows"></div>
+  <div id="guess"></div>
+  <div id="pal"></div>
+  <button class="act" id="submit" type="button">Try bolt</button>
+  <p class="hint">Gold peg: right colour, right place. Pale peg: right colour, wrong place.</p>
+</div>
+<div id="overlay">
+  <h2 id="title">Lock open</h2>
+  <p id="stats"></p>
+  <button class="act" id="again" type="button" style="margin-top:14px;">New lock</button>
+</div>
+<script>
+(() => {
+  const COLORS = ['#c4452d','#d9a441','#3d7a55','#6ea8c9','#b07cc6','#e8e4da'];
+  const KEY = 'sides-bolt-best';
+  const rowsEl = document.getElementById('rows');
+  const guessEl = document.getElementById('guess');
+  const palEl = document.getElementById('pal');
+  const leftEl = document.getElementById('left');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const title = document.getElementById('title');
+  const stats = document.getElementById('stats');
+
+  let secret, guess, slot, tries, over;
+
+  function readBest(){ bestEl.textContent = localStorage.getItem(KEY) || '—'; }
+
+  function reset(){
+    secret = Array.from({ length: 4 }, () => Math.floor(Math.random() * COLORS.length));
+    guess = [null, null, null, null];
+    slot = 0; tries = 8; over = false;
+    rowsEl.innerHTML = '';
+    overlay.classList.remove('show');
+    leftEl.textContent = '8';
+    paintGuess();
+    readBest();
+  }
+
+  function paintGuess(){
+    guessEl.innerHTML = '';
+    guess.forEach((c, i) => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'slot';
+      if (c != null) d.style.background = COLORS[c];
+      if (i === slot) d.style.borderColor = '#d9a441';
+      d.addEventListener('click', () => { slot = i; paintGuess(); });
+      guessEl.appendChild(d);
+    });
+  }
+
+  function score(g, s){
+    const usedG = [false, false, false, false];
+    const usedS = [false, false, false, false];
+    let pos = 0, col = 0;
+    for (let i = 0; i < 4; i++) if (g[i] === s[i]){ pos++; usedG[i] = usedS[i] = true; }
+    for (let i = 0; i < 4; i++){
+      if (usedG[i]) continue;
+      for (let j = 0; j < 4; j++){
+        if (usedS[j]) continue;
+        if (g[i] === s[j]){ col++; usedS[j] = true; break; }
+      }
+    }
+    return { pos, col };
+  }
+
+  function submit(){
+    if (over || guess.some(c => c == null)) return;
+    const r = score(guess, secret);
+    const row = document.createElement('div');
+    row.className = 'row';
+    guess.forEach(c => {
+      const p = document.createElement('div');
+      p.className = 'peg';
+      p.style.background = COLORS[c];
+      row.appendChild(p);
+    });
+    const m = document.createElement('div');
+    m.className = 'marks';
+    for (let i = 0; i < r.pos; i++) m.innerHTML += '<i class="pos"></i>';
+    for (let i = 0; i < r.col; i++) m.innerHTML += '<i class="col"></i>';
+    for (let i = r.pos + r.col; i < 4; i++) m.innerHTML += '<i></i>';
+    row.appendChild(m);
+    rowsEl.appendChild(row);
+    tries--;
+    leftEl.textContent = String(tries);
+    if (r.pos === 4){
+      over = true;
+      const used = 8 - tries;
+      const prev = localStorage.getItem(KEY);
+      if (!prev || used < Number(prev)) localStorage.setItem(KEY, String(used));
+      readBest();
+      title.textContent = 'Lock open';
+      stats.textContent = 'Opened in ' + used + ' tries';
+      overlay.classList.add('show');
+      return;
+    }
+    if (tries <= 0){
+      over = true;
+      title.textContent = 'Lock holds';
+      stats.innerHTML = 'The bolt was ' + secret.map(c => `<span style="display:inline-block;width:16px;height:16px;background:${COLORS[c]};margin:0 3px;vertical-align:middle"></span>`).join('');
+      overlay.classList.add('show');
+      return;
+    }
+    guess = [null, null, null, null];
+    slot = 0;
+    paintGuess();
+  }
+
+  COLORS.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.style.background = c;
+    b.addEventListener('click', () => {
+      if (over) return;
+      guess[slot] = i;
+      slot = Math.min(3, slot + 1);
+      paintGuess();
+    });
+    palEl.appendChild(b);
+  });
+
+  document.getElementById('submit').addEventListener('click', submit);
+  document.getElementById('again').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

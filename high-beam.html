@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>High Beam — Sides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky: #6ea8c9;
+    --sky-deep: #2f5d7a;
+    --beam: #d4a24a;
+    --beam-dark: #8a6220;
+    --ink: #1a2430;
+    --paper: #f0ebe3;
+  }
+  html, body{ margin:0; height:100%; overflow:hidden; background: linear-gradient(#8ec4dd, var(--sky-deep)); color: var(--paper); font-family: "Red Hat Text", Georgia, serif; }
+  .sitebar{ position:absolute; top:12px; left:16px; z-index:5; font-family:"Big Shoulders Display", Impact, sans-serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.95rem; }
+  .sitebar a{ color: var(--ink); text-decoration:none; }
+  #screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 16px 16px; box-sizing:border-box; }
+  h1{ font-family:"Big Shoulders Display", Impact, sans-serif; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 4px; font-size:clamp(1.6rem,4vw,2.4rem); color: var(--ink); }
+  .subtitle{ margin:0 0 12px; font-style:italic; color: var(--ink); text-align:center; opacity:0.85; }
+  #hud{ display:flex; gap:20px; margin-bottom:10px; color: var(--ink); }
+  #hud span{ font-weight:700; }
+  #wrap{ position:relative; border: 5px solid var(--ink); background: #4d8aad; }
+  canvas{ display:block; max-width:100%; height:auto; touch-action:manipulation; cursor:pointer; }
+  #overlay{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(26,36,48,0.88); text-align:center; padding:20px; }
+  #overlay.show{ display:flex; }
+  #overlay h2{ font-family:"Big Shoulders Display", Impact, sans-serif; text-transform:uppercase; margin:0 0 8px; color: var(--beam); }
+  button{ font-family:"Big Shoulders Display", Impact, sans-serif; letter-spacing:0.1em; text-transform:uppercase; border:0; background: var(--beam); color: var(--ink); padding:10px 18px; cursor:pointer; font-size:1rem; }
+  .hint{ margin-top:12px; color: var(--ink); opacity:0.8; font-size:0.9rem; }
+</style>
+</head>
+<body>
+<a class="sitebar" href="index.html">← Sides</a>
+<div id="screen">
+  <h1>High Beam</h1>
+  <p class="subtitle">Drop the beam when it lines up. Miss, and the tower thins.</p>
+  <div id="hud">
+    <div>Floors: <span id="floors">0</span></div>
+    <div>Best: <span id="best">—</span></div>
+  </div>
+  <div id="wrap">
+    <canvas id="game" width="360" height="560"></canvas>
+    <div id="overlay">
+      <h2>The beam slipped</h2>
+      <p id="stats"></p>
+      <button id="again" type="button" style="margin-top:14px;">Rebuild</button>
+    </div>
+  </div>
+  <p class="hint">Click, tap, or press space to drop</p>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const BH = 28;
+  const BEST_KEY = 'sides-highbeam-best';
+  const floorsEl = document.getElementById('floors');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const stats = document.getElementById('stats');
+
+  let pieces, mover, dir, speed, dead, cam, lastDrop;
+
+  function readBest(){
+    const v = localStorage.getItem(BEST_KEY);
+    bestEl.textContent = v || '—';
+  }
+
+  function reset(){
+    pieces = [{ x: 70, w: 220, y: H - 70 }];
+    mover = { x: 20, w: 220, y: H - 70 - BH };
+    dir = 1;
+    speed = 3.1;
+    dead = false;
+    cam = 0;
+    lastDrop = 0;
+    overlay.classList.remove('show');
+    floorsEl.textContent = '0';
+    readBest();
+  }
+
+  function drop(){
+    if (dead) return;
+    const now = performance.now();
+    if (now - lastDrop < 180) return;
+    lastDrop = now;
+    const prev = pieces[pieces.length - 1];
+    const left = Math.max(mover.x, prev.x);
+    const right = Math.min(mover.x + mover.w, prev.x + prev.w);
+    const overlap = right - left;
+    if (overlap < 10){
+      dead = true;
+      const score = pieces.length - 1;
+      const prevBest = Number(localStorage.getItem(BEST_KEY) || 0);
+      if (score > prevBest) localStorage.setItem(BEST_KEY, String(score));
+      readBest();
+      stats.textContent = 'Floors: ' + score;
+      overlay.classList.add('show');
+      return;
+    }
+    pieces.push({ x: left, w: overlap, y: prev.y - BH });
+    mover = { x: dir > 0 ? 8 : W - overlap - 8, w: overlap, y: prev.y - BH * 2 };
+    speed = Math.min(7.4, speed + 0.18);
+    floorsEl.textContent = String(pieces.length - 1);
+  }
+
+  function loop(){
+    if (!dead){
+      mover.x += dir * speed;
+      if (mover.x <= 6){ mover.x = 6; dir = 1; }
+      if (mover.x + mover.w >= W - 6){ mover.x = W - 6 - mover.w; dir = -1; }
+    }
+
+    const topY = pieces[pieces.length - 1].y;
+    const targetCam = Math.max(0, (H * 0.55) - topY);
+    cam += (targetCam - cam) * 0.08;
+
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#9fd0e8');
+    g.addColorStop(1, '#3a6f8c');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.translate(0, cam);
+
+    ctx.fillStyle = '#2a4a3a';
+    ctx.fillRect(0, H - 42, W, 80);
+
+    pieces.forEach((p, i) => {
+      ctx.fillStyle = i % 2 ? '#d4a24a' : '#c48932';
+      ctx.fillRect(p.x, p.y, p.w, BH - 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(p.x, p.y, p.w, 5);
+    });
+
+    if (!dead){
+      ctx.fillStyle = '#efe06a';
+      ctx.fillRect(mover.x, mover.y, mover.w, BH - 2);
+    }
+
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === ' '){ e.preventDefault(); drop(); }
+  });
+  canvas.addEventListener('pointerdown', drop);
+  document.getElementById('again').addEventListener('click', reset);
+
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
