@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sides — games</title>
+<title>Sides — Free Browser Games for Short Sessions</title>
+<meta name="description" content="Sides is a free online game hall: retro, puzzle, reflex, and maze games you can finish in a tea break. No account required.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sidesgames.vercel.app/">
+<meta property="og:title" content="Sides — Free Browser Games">
+<meta property="og:description" content="Short retro, puzzle, reflex, and maze games in the browser. No account.">
+<meta property="og:url" content="https://sidesgames.vercel.app/">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -232,6 +239,63 @@
     .game .kind{ grid-column: 1; }
     .game .go{ grid-row: 1; grid-column: 2; }
   }
+
+  .about-strip{
+    max-width: 1100px;
+    margin: 48px auto 0;
+    padding-top: 28px;
+    border-top: 3px solid var(--ink);
+  }
+  .about-strip h2{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+    line-height: 0.95;
+  }
+  .about-strip p{
+    margin: 0 0 12px;
+    max-width: 62ch;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+  .about-strip a{
+    color: var(--stripe);
+    font-weight: 600;
+  }
+
+  .site-footer{
+    background: var(--felt-deep);
+    color: var(--paper);
+    padding: 28px clamp(24px, 5vw, 64px) 40px;
+  }
+  .site-footer-inner{ max-width: 1100px; margin: 0 auto; }
+  .site-footer-brand{
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ticket);
+    font-size: 1.5rem;
+    margin: 0 0 10px;
+  }
+  .site-footer nav{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-bottom: 12px;
+  }
+  .site-footer a{
+    color: var(--paper);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .site-footer-copy{
+    margin: 0;
+    opacity: 0.75;
+    font-size: 0.92rem;
+  }
+  .site-footer-copy a{ color: var(--ticket); }
 </style>
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8702199909804102"
@@ -251,12 +315,13 @@
 <section class="hall" id="games">
   <div class="hall-head">
     <h2>The hall</h2>
-    <p>A round should fit in a tea break. Pick a shelf, play, leave.</p>
+    <p>A round should fit in a tea break. Pick a shelf, play, leave. New here? Read <a href="how-to-play.html" style="color:inherit;font-weight:600">how to play</a> each game.</p>
     <nav class="jumps" aria-label="Categories">
       <a href="#retro">Retro</a>
       <a href="#puzzle">Puzzle</a>
       <a href="#reflex">Reflex</a>
       <a href="#wander">Wander</a>
+      <a href="how-to-play.html">Guides</a>
     </nav>
   </div>
 
@@ -347,7 +412,28 @@
       </a>
     </nav>
   </div>
+
+  <div class="about-strip">
+    <h2>Free games in the browser</h2>
+    <p>Sides is an independent hall of original HTML5 games. There is no account and nothing to install — open a title, play a short round, and come back whenever you have a spare minute.</p>
+    <p>We group games into Retro, Puzzle, Reflex, and Wander so you can match the session to your mood. Controls are listed on each game page and in our full <a href="how-to-play.html">how to play</a> guide. Best scores stay on your device in local storage.</p>
+    <p>Questions or feedback? Email <a href="mailto:ads0n1n2@gmail.com">ads0n1n2@gmail.com</a> or visit <a href="contact.html">Contact</a>. Learn who we are on <a href="about.html">About</a>, and read how we handle data in our <a href="privacy.html">Privacy Policy</a>.</p>
+  </div>
 </section>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p class="site-footer-brand">Sides</p>
+    <nav aria-label="Footer">
+      <a href="index.html">Games</a>
+      <a href="how-to-play.html">How to play</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <p class="site-footer-copy">© 2026 Sides. Free browser games for short sessions. <a href="mailto:ads0n1n2@gmail.com">ads0n1n2@gmail.com</a></p>
+  </div>
+</footer>
 
 <script>
 (() => {

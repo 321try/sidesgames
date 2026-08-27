@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Play Clear Run free in your browser on Sides. Short session, no account.">
+<link rel="canonical" href="https://sidesgames.vercel.app/clear-run">
 <title>Clear Run — Sides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#17140f; --wall:#3a2f22; --gold:#f4c542; --paper:#e8dcc4; }
-  html,body{ margin:0; height:100%; overflow:hidden; background:radial-gradient(ellipse at center,#2c261c,#17140f); color:var(--paper); font-family:"Red Hat Text",Georgia,serif; }
+  html,body{ margin:0; height:100%; overflow-x:hidden; overflow-y:auto; background:radial-gradient(ellipse at center,#2c261c,#17140f); color:var(--paper); font-family:"Red Hat Text",Georgia,serif; }
   .sitebar{ position:absolute; top:12px; left:16px; z-index:5; font-family:"Big Shoulders Display",Impact,sans-serif; letter-spacing:0.14em; text-transform:uppercase; font-size:0.95rem; }
   .sitebar a{ color:var(--gold); text-decoration:none; }
   #screen{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:52px 16px 16px; box-sizing:border-box; }
@@ -28,6 +30,14 @@
   #pad button{ padding:10px 0; }
   #pad .n{ grid-column:2; } #pad .w{ grid-column:1; grid-row:2; } #pad .e{ grid-column:3; grid-row:2; } #pad .s{ grid-column:2; grid-row:3; }
   @media (max-width:720px){ #pad{ display:grid; } .hint{ display:none; } }
+
+  /* site footer */
+  html{ height:auto; }
+  body{ overflow-x:hidden; overflow-y:auto; height:auto; min-height:100%; }
+  .site-footer{ background:#0e1210; color:#efe6d4; padding:20px 16px 28px; margin-top:24px; text-align:center; font-family:"Red Hat Text",Georgia,serif; font-size:0.9rem; }
+  .site-footer a{ color:#efe06a; margin:0 8px; text-decoration:underline; text-underline-offset:2px; }
+  .site-footer .site-footer-copy{ margin:10px 0 0; opacity:0.75; font-size:0.85rem; }
+  .site-footer .site-footer-copy a{ margin:0; }
 </style>
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8702199909804102"
@@ -186,6 +196,17 @@
   reset();
 })();
 </script>
+
+<footer class="site-footer">
+  <nav aria-label="Footer">
+    <a href="index.html">Games</a>
+    <a href="how-to-play.html">How to play</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+  <p class="site-footer-copy">© 2026 Sides · <a href="mailto:ads0n1n2@gmail.com">ads0n1n2@gmail.com</a></p>
+</footer>
 <!-- Vercel Analytics -->
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

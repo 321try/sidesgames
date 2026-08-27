@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sidesgames.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://sidesgames.vercel.app/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sidesgames.vercel.app/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sidesgames.vercel.app/privacy</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sidesgames.vercel.app/how-to-play</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sidesgames.vercel.app/coil</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/brick-row</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/gallery-shot</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/iron-circuit</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/twin-press</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/flood-field</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/bolt-lock</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/tide-cut</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/high-beam</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/wharf-knock</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/torchlit-labyrinth</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sidesgames.vercel.app/clear-run</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+</urlset>
